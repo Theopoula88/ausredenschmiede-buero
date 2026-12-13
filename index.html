@@ -132,7 +132,8 @@
   .bc-links { margin-top: 8px !important; font-size: .95rem; }
   .bc-links a { color: var(--gold); text-decoration: none; }
   .bc-links a:hover { text-decoration: underline; }
-  .bc-links span { color: var(--muted); margin: 0 6px; }
+  .bc-links > span[aria-hidden] { color: var(--muted); margin: 0 6px; }
+  .bc-ph { opacity: .45; font-style: italic; }   /* Platzhalter, solange nichts eingetragen ist */
   @media (max-width: 520px) {
     .business-card { flex-direction: column; text-align: center; }
   }
@@ -212,24 +213,18 @@
 
   <!-- =============================================================
        VISITENKARTE
-       Logo: Lege deine Logo-Datei als "logo.png" in den Ordner
-       Ausredenschmiede. Solange es keine gibt, erscheint der Platzhalter.
-       Texte in [eckigen Klammern] durch deine Angaben ersetzen.
+       Hier nichts ändern! Deine Angaben trägst du in der Datei
+       "meine-daten.js" ein – die Karte füllt sich dann von selbst.
        ============================================================= -->
   <section class="card business-card">
-    <div class="logo-slot">
-      <img src="logo.png" alt="Logo" onerror="this.remove()">
+    <div class="logo-slot" id="bcLogo">
       <span>Dein Logo</span>
     </div>
     <div class="bc-text">
       <p class="bc-kicker">Ein Gruß von</p>
-      <p class="bc-name">[Dein Name]</p>
-      <p class="bc-company">[Firmenname] · [Tätigkeit, z. B. KI-Beratung]</p>
-      <p class="bc-links">
-        <a href="#">[www.deine-webseite.de]</a>
-        <span aria-hidden="true">·</span>
-        <a href="#">[kontakt@deine-firma.de]</a>
-      </p>
+      <p class="bc-name" id="bcName"></p>
+      <p class="bc-company" id="bcCompany"></p>
+      <p class="bc-links" id="bcLinks"></p>
     </div>
   </section>
 
@@ -239,7 +234,70 @@
   </footer>
 </main>
 
+<!-- Deine Angaben für die Visitenkarte (zum Ausfüllen) -->
+<script src="meine-daten.js"></script>
+
 <script>
+// =================================================================
+// VISITENKARTE: liest die Angaben aus meine-daten.js.
+// Leere Angaben zeigen einen blassen Platzhalter.
+// =================================================================
+(function fillBusinessCard() {
+  const d = (typeof MEINE_DATEN !== "undefined") ? MEINE_DATEN : {};
+  const val = (k) => (d[k] || "").trim();
+
+  // Hilfsfunktion: Text oder Platzhalter einsetzen
+  function textOrPlaceholder(text, placeholder) {
+    const s = document.createElement("span");
+    s.textContent = text || placeholder;
+    if (!text) s.className = "bc-ph";
+    return s;
+  }
+
+  // Name
+  document.getElementById("bcName").appendChild(textOrPlaceholder(val("name"), "Dein Name"));
+
+  // Firma · Tätigkeit
+  const company = document.getElementById("bcCompany");
+  company.appendChild(textOrPlaceholder(val("firma"), "Dein Firmenname"));
+  company.append(" · ");
+  company.appendChild(textOrPlaceholder(val("taetigkeit"), "Deine Tätigkeit"));
+
+  // Webseite und E-Mail (als Link, sobald ausgefüllt)
+  const links = document.getElementById("bcLinks");
+  const web = val("webseite");
+  if (web) {
+    const a = document.createElement("a");
+    a.href = /^https?:\/\//.test(web) ? web : "https://" + web;
+    a.target = "_blank"; a.rel = "noopener";
+    a.textContent = web.replace(/^https?:\/\//, "");
+    links.appendChild(a);
+  } else {
+    links.appendChild(textOrPlaceholder("", "www.deine-webseite.de"));
+  }
+  const dot = document.createElement("span");
+  dot.textContent = "·"; dot.setAttribute("aria-hidden", "true");
+  links.appendChild(dot);
+  const mail = val("email");
+  if (mail) {
+    const a = document.createElement("a");
+    a.href = "mailto:" + mail;
+    a.textContent = mail;
+    links.appendChild(a);
+  } else {
+    links.appendChild(textOrPlaceholder("", "deine@e-mail.de"));
+  }
+
+  // Logo (falls die Datei nicht existiert, bleibt der Platzhalter stehen)
+  const logoFile = val("logo");
+  if (logoFile) {
+    const img = new Image();
+    img.alt = val("firma") ? "Logo " + val("firma") : "Logo";
+    img.onload = () => document.getElementById("bcLogo").prepend(img);
+    img.src = logoFile;
+  }
+})();
+
 // =================================================================
 // TEIL 1: DIE TEXTBAUSTEINE
 // Jede Ausrede = Einleitung + Kern + Schluss (+ manchmal ein PS).
