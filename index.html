@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ausredenschmiede – Der Notfallgenerator fürs neue Jahr</title>
+<style>
+  :root {
+    --bg: #18130f;
+    --panel: #241c16;
+    --panel-2: #2e241c;
+    --line: #4a3a2c;
+    --text: #f6ede3;
+    --muted: #bfae9c;
+    --ember: #ff7a1a;
+    --gold: #f5c04a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse at 50% 110%, rgba(255,122,26,.25), transparent 60%),
+      var(--bg);
+    line-height: 1.5;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+
+  header { text-align: center; margin-bottom: 36px; }
+  .badge {
+    display: inline-block;
+    font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(245,192,74,.4);
+    border-radius: 999px; padding: 4px 14px; margin-bottom: 14px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    letter-spacing: -.02em;
+    background: linear-gradient(90deg, var(--gold), var(--ember));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { color: var(--muted); margin: 8px 0 0; font-size: 1.1rem; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 20px;
+  }
+  .step {
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--ember); font-weight: 700; margin: 0 0 4px;
+  }
+  h2 { margin: 0 0 16px; font-size: 1.25rem; }
+
+  /* Situationen */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    font: inherit; color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 999px; padding: 8px 16px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .chip:hover { border-color: var(--ember); }
+  .chip[aria-pressed="true"] {
+    background: var(--ember); border-color: var(--ember); color: #1b120a; font-weight: 600;
+  }
+
+  /* Regler */
+  .slider + .slider { margin-top: 26px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .slider-head label { font-weight: 600; }
+  .slider-value { color: var(--gold); font-weight: 600; text-align: right; }
+  input[type="range"] { width: 100%; accent-color: var(--ember); cursor: pointer; }
+  .scale { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
+  /* Schmieden-Knopf */
+  .forge {
+    position: relative;
+    display: block; width: 100%;
+    font: inherit; font-size: 1.2rem; font-weight: 700;
+    color: #1b120a;
+    background: linear-gradient(90deg, var(--gold), var(--ember));
+    border: none; border-radius: 14px; padding: 16px; cursor: pointer;
+    box-shadow: 0 8px 30px rgba(255,122,26,.35);
+    transition: transform .1s;
+    margin-bottom: 20px;
+  }
+  .forge:hover { transform: translateY(-1px); }
+  .forge:active { transform: translateY(1px) scale(.99); }
+
+  /* Ergebnis */
+  .result { min-height: 120px; }
+  .result-text { font-size: 1.15rem; margin: 0; white-space: pre-line; }
+  .placeholder { color: var(--muted); font-style: italic; }
+  .meter { margin-top: 20px; font-size: .9rem; color: var(--muted); }
+  .meter-bar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--ember), var(--gold)); transition: width .6s ease; }
+  .actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .btn {
+    font: inherit; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 16px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 30px; }
+
+  /* Funken */
+  .spark {
+    position: fixed; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold); pointer-events: none;
+    box-shadow: 0 0 8px var(--ember);
+    animation: fly .8s ease-out forwards;
+  }
+  @keyframes fly {
+    to { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+  }
+  .glow { animation: glow .6s ease; }
+  @keyframes glow {
+    from { box-shadow: 0 0 0 rgba(255,122,26,0); border-color: var(--ember); }
+    50%  { box-shadow: 0 0 40px rgba(255,122,26,.45); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spark { display: none; }
+    .glow { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="badge">Notfallgenerator 2027</span>
+    <h1>Ausredenschmiede</h1>
+    <p class="subtitle">Herrlich formulierte Antworten für unangenehme digitale Momente im neuen Jahr.</p>
+  </header>
+
+  <section class="card">
+    <p class="step">Schritt 1</p>
+    <h2>Was ist passiert?</h2>
+    <div class="chips" id="situations"></div>
+  </section>
+
+  <section class="card">
+    <p class="step">Schritt 2</p>
+    <h2>Wie soll die Ausrede klingen?</h2>
+
+    <div class="slider">
+      <div class="slider-head">
+        <label for="tone">Tonlage</label>
+        <span class="slider-value" id="toneValue"></span>
+      </div>
+      <input type="range" id="tone" min="0" max="2" step="1" value="0">
+      <div class="scale"><span>Hochprofessionell</span><span>Technisch</span><span>Brutal ehrlich mit Charme</span></div>
+    </div>
+
+    <div class="slider">
+      <div class="slider-head">
+        <label for="diplomacy">Diplomatie-Algorithmus</label>
+        <span class="slider-value" id="diplomacyValue"></span>
+      </div>
+      <input type="range" id="diplomacy" min="0" max="2" step="1" value="1">
+      <div class="scale"><span>Kurz &amp; knapp</span><span>Ausgewogen</span><span>Maximal diplomatisch</span></div>
+    </div>
+  </section>
+
+  <button class="forge" id="forge">🔨 Ausrede schmieden</button>
+
+  <section class="card result" id="resultCard" aria-live="polite">
+    <p class="step">Frisch aus der Esse</p>
+    <p class="result-text placeholder" id="result">Wähle eine Situation, stell die Regler ein und drück auf „Ausrede schmieden“.</p>
+    <div class="meter" id="meter" hidden>
+      Glaubwürdigkeit: <span id="meterLabel"></span>
+      <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="copy" disabled>📋 Kopieren</button>
+      <button class="btn" id="again" disabled>🔁 Noch eine Variante</button>
+    </div>
+  </section>
+
+  <footer>Alle Ausreden sind frei erfunden. Nutzung auf eigene Gefahr – die Schmiede übernimmt keine Haftung für hochgezogene Augenbrauen.</footer>
+</main>
+
+<script>
+// ---------------------------------------------------------------
+// 1) Die Situationen, die man auswählen kann
+// ---------------------------------------------------------------
+const SITUATIONS = [
+  { id: "akku",      label: "🔋 Akku war leer" },
+  { id: "mail",      label: "📧 Mail übersehen" },
+  { id: "aufgabe",   label: "📝 Aufgabe nicht erledigt" },
+  { id: "meeting",   label: "📅 Meeting verpasst" },
+  { id: "nachricht", label: "💬 Nachricht nicht beantwortet" },
+  { id: "anhang",    label: "📎 Anhang vergessen" },
+];
+
+const TONES = ["Hochprofessionell", "Technisch", "Brutal ehrlich mit Charme"];
+const DIPLOMACY = ["Kurz & knapp", "Ausgewogen", "Maximal diplomatisch"];
+
+// ---------------------------------------------------------------
+// 2) Der Kern der Ausrede: je Situation und Tonlage zwei Varianten
+//    Reihenfolge: [hochprofessionell, technisch, ehrlich]
+// ---------------------------------------------------------------
+const CORE = {
+  akku: [
+    ["Aufgrund eines unerwarteten Energieengpasses meines Endgeräts war ich vorübergehend nicht erreichbar.",
+     "Mein Mobilgerät befand sich in einer ungeplanten Ruhephase, weshalb mich Ihre Nachricht erst jetzt erreicht."],
+    ["Mein Akku ist unter die kritische 1-%-Schwelle gefallen, woraufhin das Gerät einen Not-Shutdown eingeleitet hat.",
+     "Ein Update im Hintergrund hat den kompletten Akku verbraucht – und das Ladekabel war leider nicht im selben Raum."],
+    ["Ehrlich gesagt: Der Akku war nicht ganz so leer, wie ich es gern behaupten würde – aber mein Kopf schon.",
+     "Mein Akku war leer. Und falls das nicht ganz stimmt, dann zumindest meine Motivation."],
+  ],
+  mail: [
+    ["Ihre E-Mail ist in meinem Posteingang leider zwischen zahlreichen Jahresendnachrichten untergegangen.",
+     "Ihre Nachricht wurde von meinem Postfach fälschlicherweise als nicht dringend eingestuft."],
+    ["Mein Spamfilter hat Ihre Mail offenbar als zu wichtig für normale Menschen eingestuft und in einen Unterordner verschoben.",
+     "Durch eine Synchronisationsstörung zwischen Laptop und Handy wurde Ihre Mail als gelesen markiert, bevor ich sie gelesen hatte."],
+    ["Ich habe Ihre Mail gesehen, mir fest vorgenommen, sofort zu antworten – und dann hat das Leben stattgefunden.",
+     "Ihre Mail lag in meinem Postfach wie ein guter Vorsatz: gesehen, geschätzt, aber noch nicht umgesetzt."],
+  ],
+  aufgabe: [
+    ["Die Aufgabe befindet sich aktuell in einer finalen Qualitätsprüfung und wird in Kürze nachgereicht.",
+     "Um Ihnen ein Ergebnis in gewohnter Qualität zu liefern, benötige ich noch einen kurzen Moment."],
+    ["Die Datei hängt noch in der Synchronisierungsschleife meiner Cloud und wird gerade in Version 2.0 kompiliert.",
+     "Das Dokument existiert bereits – allerdings vorerst nur im Zwischenspeicher meines Gehirns."],
+    ["Die Aufgabe ist noch nicht erledigt. Aber ich habe sehr intensiv darüber nachgedacht, sie zu erledigen.",
+     "Kurz und ehrlich: Ich habe es noch nicht gemacht. Dafür wird es jetzt umso besser."],
+  ],
+  meeting: [
+    ["Aufgrund einer kurzfristigen Terminüberschneidung konnte ich leider nicht am Meeting teilnehmen.",
+     "Ein dringender Vorgang hat mich unerwartet vom Termin ferngehalten."],
+    ["Mein Kalender hat den Termin nach dem letzten Update freundlicherweise in eine andere Zeitzone verschoben.",
+     "Ich saß pünktlich im Meeting – leider im Warteraum, und der Link hat mich nie hereingelassen."],
+    ["Ich habe das Meeting verpasst. Nicht absichtlich – aber auch nicht mit allzu großem Widerstand.",
+     "Mein Kalender hat erinnert, ich habe „gleich“ gedacht, und „gleich“ hat dann 45 Minuten gedauert."],
+  ],
+  nachricht: [
+    ["Ich wollte Ihnen eine durchdachte Antwort geben und habe mir daher etwas mehr Zeit genommen.",
+     "Ihre Nachricht hat mich erreicht, und ich habe sie mit der gebotenen Sorgfalt geprüft."],
+    ["Die Nachricht wurde zwar zugestellt, aber meine Benachrichtigung hing offenbar in einem Funkloch fest.",
+     "Meine Benachrichtigungen waren nach dem letzten Update stummgeschaltet – Ihre Nachricht hat geduldig im Hintergrund gewartet."],
+    ["Ich habe Ihre Nachricht gelesen, im Kopf beantwortet und dann vergessen, die Antwort tatsächlich abzuschicken.",
+     "Ihre Nachricht war mir zu wichtig für eine schnelle Antwort – und dann war plötzlich nächste Woche."],
+  ],
+  anhang: [
+    ["Bedauerlicherweise ist der Anhang beim Versand nicht mitgekommen – anbei erhalten Sie ihn vollständig.",
+     "Bei der Zusammenstellung der Unterlagen ist mir ein Versehen unterlaufen; die Datei folgt hiermit."],
+    ["Der Anhang hat die Größenbeschränkung des Mailservers offenbar persönlich genommen und sich geweigert mitzureisen.",
+     "Die Datei ist beim Hochladen bei 99 % hängen geblieben – ein Klassiker der modernen Technik."],
+    ["Ich habe in der Mail „anbei“ geschrieben – und mich dann voll und ganz auf dieses Wort verlassen.",
+     "Der Anhang und ich hatten eine kurze Meinungsverschiedenheit. Jetzt ist er mit dabei."],
+  ],
+};
+
+// ---------------------------------------------------------------
+// 3) Einleitung und Schluss hängen vom Diplomatie-Regler ab
+//    OPENERS[tonlage][diplomatie]
+// ---------------------------------------------------------------
+const OPENERS = [
+  ["", "Vielen Dank für Ihre Geduld.", "Zunächst möchte ich mich ausdrücklich für Ihr Verständnis und Ihre Geduld bedanken."],
+  ["Statusmeldung:", "Kurzes technisches Update:", "Herzlichen Dank für Ihre Nachsicht – hier eine kurze technische Einordnung:"],
+  ["Ich sag’s, wie es ist:", "Ich will ehrlich sein:", "Sie verdienen Ehrlichkeit, und die bekommen Sie – mit einer Prise Charme:"],
+];
+
+const CLOSERS = [
+  ["Ich kümmere mich darum.",
+   "Ich melde mich zeitnah mit allem Nötigen.",
+   "Für Rückfragen stehe ich Ihnen selbstverständlich jederzeit zur Verfügung und wünsche Ihnen einen erfolgreichen Start ins neue Jahr."],
+  ["Problem behoben.",
+   "Das System läuft wieder stabil – ich melde mich in Kürze.",
+   "Der Fehler ist analysiert, das System neu gestartet und ich bin ab sofort wieder voll betriebsbereit. Danke für Ihre Geduld während des Neustarts."],
+  ["Kommt sofort.",
+   "Ab jetzt bin ich wieder voll dabei – versprochen.",
+   "Ich gelobe Besserung, mindestens bis Februar. Danke, dass Sie mich trotzdem mögen."],
+];
+
+// Wie glaubwürdig ist die Ausrede? (nur zum Spaß)
+const CREDIBILITY = [
+  { value: 92, label: "Sehr hoch – klingt nach Geschäftsbericht" },
+  { value: 61, label: "Mittel – solange niemand nachfragt" },
+  { value: 100, label: "Unschlagbar – Ehrlichkeit ist nicht zu widerlegen" },
+];
+
+// ---------------------------------------------------------------
+// 4) Bedienung der Seite
+// ---------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+let currentSituation = SITUATIONS[0].id;
+let lastIndex = -1;
+
+// Situations-Knöpfe aufbauen
+SITUATIONS.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = s.label;
+  b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  b.addEventListener("click", () => {
+    currentSituation = s.id;
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+  });
+  $("situations").appendChild(b);
+});
+
+// Regler-Anzeige aktualisieren
+function updateLabels() {
+  $("toneValue").textContent = TONES[$("tone").value];
+  $("diplomacyValue").textContent = DIPLOMACY[$("diplomacy").value];
+}
+$("tone").addEventListener("input", updateLabels);
+$("diplomacy").addEventListener("input", updateLabels);
+updateLabels();
+
+// Die eigentliche Ausrede zusammensetzen
+function forgeExcuse() {
+  const tone = Number($("tone").value);
+  const dip = Number($("diplomacy").value);
+  const variants = CORE[currentSituation][tone];
+
+  // Zufällige Variante – aber nicht zweimal hintereinander dieselbe
+  let idx = Math.floor(Math.random() * variants.length);
+  if (variants.length > 1 && idx === lastIndex) idx = (idx + 1) % variants.length;
+  lastIndex = idx;
+
+  const parts = [OPENERS[tone][dip], variants[idx], CLOSERS[tone][dip]].filter(Boolean);
+  const text = parts.join(" ");
+
+  const result = $("result");
+  result.textContent = text;
+  result.classList.remove("placeholder");
+
+  const cred = CREDIBILITY[tone];
+  $("meter").hidden = false;
+  $("meterLabel").textContent = cred.label;
+  $("meterFill").style.width = "0";
+  requestAnimationFrame(() => requestAnimationFrame(() => { $("meterFill").style.width = cred.value + "%"; }));
+
+  $("copy").disabled = false;
+  $("again").disabled = false;
+  $("copy").textContent = "📋 Kopieren";
+
+  const card = $("resultCard");
+  card.classList.remove("glow"); void card.offsetWidth; card.classList.add("glow");
+  sparks();
+}
+
+// Funkenflug beim Schmieden
+function sparks() {
+  const r = $("forge").getBoundingClientRect();
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.style.left = (r.left + r.width / 2) + "px";
+    s.style.top = (r.top + r.height / 2) + "px";
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 60 + Math.random() * 120;
+    s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+    s.style.setProperty("--dy", Math.sin(angle) * dist - 40 + "px");
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 900);
+  }
+}
+
+$("forge").addEventListener("click", forgeExcuse);
+$("again").addEventListener("click", forgeExcuse);
+
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("result").textContent);
+    $("copy").textContent = "✅ Kopiert!";
+  } catch {
+    $("copy").textContent = "Bitte Text markieren und kopieren";
+  }
+});
+</script>
+</body>
+</html>
