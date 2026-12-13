@@ -111,6 +111,31 @@
   .btn:disabled { opacity: .4; cursor: default; }
 
   footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 30px; }
+  footer a { color: var(--gold); display: inline-block; margin-top: 8px; }
+
+  /* Visitenkarte */
+  .business-card { display: flex; align-items: center; gap: 22px; margin-top: 36px; }
+  .logo-slot {
+    flex: 0 0 96px; height: 96px;
+    display: grid; place-items: center;
+    border: 2px dashed var(--line); border-radius: 14px;
+    color: var(--muted); font-size: .8rem; text-align: center;
+    overflow: hidden;
+  }
+  .logo-slot img { width: 100%; height: 100%; object-fit: contain; }
+  .logo-slot img + span { display: none; }   /* Platzhalter verstecken, wenn ein Logo da ist */
+  .logo-slot:has(img) { border-style: solid; }
+  .bc-text p { margin: 0; }
+  .bc-kicker { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ember); font-weight: 700; }
+  .bc-name { font-size: 1.25rem; font-weight: 700; margin-top: 2px !important; }
+  .bc-company { color: var(--muted); }
+  .bc-links { margin-top: 8px !important; font-size: .95rem; }
+  .bc-links a { color: var(--gold); text-decoration: none; }
+  .bc-links a:hover { text-decoration: underline; }
+  .bc-links span { color: var(--muted); margin: 0 6px; }
+  @media (max-width: 520px) {
+    .business-card { flex-direction: column; text-align: center; }
+  }
 
   /* Funken */
   .spark {
@@ -185,7 +210,33 @@
     </div>
   </section>
 
-  <footer>Alle Ausreden sind frei erfunden. Nutzung auf eigene Gefahr – die Schmiede übernimmt keine Haftung für hochgezogene Augenbrauen.</footer>
+  <!-- =============================================================
+       VISITENKARTE
+       Logo: Lege deine Logo-Datei als "logo.png" in den Ordner
+       Ausredenschmiede. Solange es keine gibt, erscheint der Platzhalter.
+       Texte in [eckigen Klammern] durch deine Angaben ersetzen.
+       ============================================================= -->
+  <section class="card business-card">
+    <div class="logo-slot">
+      <img src="logo.png" alt="Logo" onerror="this.remove()">
+      <span>Dein Logo</span>
+    </div>
+    <div class="bc-text">
+      <p class="bc-kicker">Ein Neujahrsgruß von</p>
+      <p class="bc-name">[Dein Name]</p>
+      <p class="bc-company">[Firmenname] · [Tätigkeit, z. B. KI-Beratung]</p>
+      <p class="bc-links">
+        <a href="#">[www.deine-webseite.de]</a>
+        <span aria-hidden="true">·</span>
+        <a href="#">[kontakt@deine-firma.de]</a>
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    Alle Ausreden sind frei erfunden. Nutzung auf eigene Gefahr – die Schmiede übernimmt keine Haftung für hochgezogene Augenbrauen.
+    <br><a href="impressum.html">Impressum</a>
+  </footer>
 </main>
 
 <script>
