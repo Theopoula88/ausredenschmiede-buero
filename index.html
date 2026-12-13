@@ -58,7 +58,7 @@
   }
   h2 { margin: 0 0 16px; font-size: 1.25rem; }
 
-  /* Situationen */
+  /* Auswahl-Knöpfe */
   .chips { display: flex; flex-wrap: wrap; gap: 10px; }
   .chip {
     font: inherit; color: var(--text);
@@ -82,7 +82,6 @@
 
   /* Schmieden-Knopf */
   .forge {
-    position: relative;
     display: block; width: 100%;
     font: inherit; font-size: 1.2rem; font-weight: 700;
     color: #1b120a;
@@ -139,7 +138,7 @@
   <header>
     <span class="badge">Notfallgenerator 2027</span>
     <h1>Ausredenschmiede</h1>
-    <p class="subtitle">Herrlich formulierte Antworten für unangenehme digitale Momente im neuen Jahr.</p>
+    <p class="subtitle">Herrlich formulierte Antworten für unangenehme digitale Momente im Büro – frisch geschmiedet fürs neue Jahr.</p>
   </header>
 
   <section class="card">
@@ -182,7 +181,7 @@
     </div>
     <div class="actions">
       <button class="btn" id="copy" disabled>📋 Kopieren</button>
-      <button class="btn" id="again" disabled>🔁 Noch eine Variante</button>
+      <button class="btn" id="again" disabled>🔁 Neu formulieren</button>
     </div>
   </section>
 
@@ -190,125 +189,207 @@
 </main>
 
 <script>
-// ---------------------------------------------------------------
-// 1) Die Situationen, die man auswählen kann
-// ---------------------------------------------------------------
-const SITUATIONS = [
-  { id: "akku",      label: "🔋 Akku war leer" },
-  { id: "mail",      label: "📧 Mail übersehen" },
-  { id: "aufgabe",   label: "📝 Aufgabe nicht erledigt" },
-  { id: "meeting",   label: "📅 Meeting verpasst" },
-  { id: "nachricht", label: "💬 Nachricht nicht beantwortet" },
-  { id: "anhang",    label: "📎 Anhang vergessen" },
+// =================================================================
+// TEIL 1: DIE TEXTBAUSTEINE
+// Jede Ausrede = Einleitung + Kern + Schluss (+ manchmal ein PS).
+// Bei jedem Bauteil gibt es mehrere Varianten, aus denen zufällig
+// gewählt wird. Neue Sätze kannst du einfach in die Listen schreiben.
+// Reihenfolge der Tonlagen immer: [hochprofessionell, technisch, ehrlich]
+// =================================================================
+
+// ---------- Die Büro-Situationen ----------
+const SITUATIONS = {
+      "🔋 Akku war leer": [
+        ["Aufgrund eines unerwarteten Energieengpasses meines Endgeräts war ich vorübergehend nicht erreichbar.",
+         "Mein Mobilgerät befand sich in einer ungeplanten Ruhephase, weshalb mich Ihre Nachricht erst jetzt erreicht.",
+         "Mein Gerät war zum fraglichen Zeitpunkt leider nicht einsatzbereit, weshalb ich mich erst jetzt melde."],
+        ["Mein Akku ist unter die kritische 1-%-Schwelle gefallen, woraufhin das Gerät einen Not-Shutdown eingeleitet hat.",
+         "Ein Update im Hintergrund hat den kompletten Akku verbraucht – und das Ladekabel war leider nicht im selben Raum.",
+         "Die Powerbank war leer, weil ich sie am Laptop geladen habe, der wiederum am Handy hing – ein perfekter Stromkreislauf ganz ohne Strom."],
+        ["Der Akku war nicht ganz so leer, wie ich es gern behaupten würde – aber mein Kopf schon.",
+         "Mein Akku war leer. Und falls das nicht ganz stimmt, dann zumindest meine Motivation.",
+         "Ich habe den ganzen Tag gesagt „ich lade es gleich“. Irgendwann hat das Handy aufgehört, an mich zu glauben."],
+      ],
+      "📧 Mail übersehen": [
+        ["Ihre E-Mail ist in meinem Posteingang leider zwischen zahlreichen Jahresendnachrichten untergegangen.",
+         "Ihre Nachricht wurde von meinem Postfach fälschlicherweise als nicht dringend eingestuft.",
+         "Ihre Nachricht hat mich erreicht, wurde jedoch versehentlich in einen Projektordner einsortiert."],
+        ["Mein Spamfilter hat Ihre Mail offenbar als zu wichtig für normale Menschen eingestuft und in einen Unterordner verschoben.",
+         "Durch eine Synchronisationsstörung zwischen Laptop und Handy wurde Ihre Mail als gelesen markiert, bevor ich sie gelesen hatte.",
+         "Mein Mailprogramm hat Ihre Nachricht in den Ordner „Sonstige“ verschoben – ein Ort, den kein Mensch je freiwillig besucht."],
+        ["Ich habe Ihre Mail gesehen, mir fest vorgenommen, sofort zu antworten – und dann hat das Leben stattgefunden.",
+         "Ihre Mail lag in meinem Postfach wie ein guter Vorsatz: gesehen, geschätzt, aber noch nicht umgesetzt.",
+         "Ich habe Ihre Mail dreimal geöffnet und jedes Mal gedacht: „Darauf antworte ich in Ruhe.“ Die Ruhe kam nie."],
+      ],
+      "📝 Aufgabe nicht erledigt": [
+        ["Die Aufgabe befindet sich aktuell in einer finalen Qualitätsprüfung und wird in Kürze nachgereicht.",
+         "Um Ihnen ein Ergebnis in gewohnter Qualität zu liefern, benötige ich noch einen kurzen Moment.",
+         "Ich habe die Prioritäten zum Jahresbeginn neu geordnet – Ihre Aufgabe steht nun ganz oben."],
+        ["Die Datei hängt noch in der Synchronisierungsschleife meiner Cloud und wird gerade in Version 2.0 kompiliert.",
+         "Das Dokument existiert bereits – allerdings vorerst nur im Zwischenspeicher meines Gehirns.",
+         "Die Datei wurde gespeichert – leider auf dem Desktop eines Rechners, der seit Weihnachten ausgeschaltet ist."],
+        ["Die Aufgabe ist noch nicht erledigt. Aber ich habe sehr intensiv darüber nachgedacht, sie zu erledigen.",
+         "Kurz und ehrlich: Ich habe es noch nicht gemacht. Dafür wird es jetzt umso besser.",
+         "Ich habe die Aufgabe so lange aufgeschoben, bis sie es auf meine Liste der Neujahrsvorsätze geschafft hat."],
+      ],
+      "📅 Meeting verpasst": [
+        ["Aufgrund einer kurzfristigen Terminüberschneidung konnte ich leider nicht am Meeting teilnehmen.",
+         "Ein dringender Vorgang hat mich unerwartet vom Termin ferngehalten.",
+         "Bedauerlicherweise hat mich die Einladung erst nach Beginn des Termins erreicht."],
+        ["Mein Kalender hat den Termin nach dem letzten Update freundlicherweise in eine andere Zeitzone verschoben.",
+         "Ich saß pünktlich im Meeting – leider im Warteraum, und der Link hat mich nie hereingelassen.",
+         "Mein Laptop hat genau beim Klick auf „Teilnehmen“ beschlossen, 23 Updates zu installieren."],
+        ["Ich habe das Meeting verpasst. Nicht absichtlich – aber auch nicht mit allzu großem Widerstand.",
+         "Mein Kalender hat erinnert, ich habe „gleich“ gedacht, und „gleich“ hat dann 45 Minuten gedauert.",
+         "Ich war im Meeting. Körperlich am Schreibtisch, geistig noch im Urlaub."],
+      ],
+      "💬 Nachricht nicht beantwortet": [
+        ["Ich wollte Ihnen eine durchdachte Antwort geben und habe mir daher etwas mehr Zeit genommen.",
+         "Ihre Nachricht hat mich erreicht, und ich habe sie mit der gebotenen Sorgfalt geprüft.",
+         "Bitte entschuldigen Sie die verzögerte Rückmeldung – ich war in den letzten Tagen stark eingebunden."],
+        ["Die Nachricht wurde zwar zugestellt, aber meine Benachrichtigung hing offenbar in einem Funkloch fest.",
+         "Meine Benachrichtigungen waren nach dem letzten Update stummgeschaltet – Ihre Nachricht hat geduldig im Hintergrund gewartet.",
+         "Meine Antwort steckte seit Tagen im Postausgang fest – das WLAN hat sie offenbar nicht für dringend gehalten."],
+        ["Ich habe Ihre Nachricht gelesen, im Kopf beantwortet und dann vergessen, die Antwort tatsächlich abzuschicken.",
+         "Ihre Nachricht war mir zu wichtig für eine schnelle Antwort – und dann war plötzlich nächste Woche.",
+         "Ich habe eine Antwort angefangen, sie dreimal umformuliert und dann aus lauter Perfektionismus gar nichts geschickt."],
+      ],
+      "📎 Anhang vergessen": [
+        ["Bedauerlicherweise ist der Anhang beim Versand nicht mitgekommen – anbei erhalten Sie ihn vollständig.",
+         "Bei der Zusammenstellung der Unterlagen ist mir ein Versehen unterlaufen; die Datei folgt hiermit.",
+         "Hiermit reiche ich die angekündigten Unterlagen nach und bitte, das Versehen zu entschuldigen."],
+        ["Der Anhang hat die Größenbeschränkung des Mailservers offenbar persönlich genommen und sich geweigert mitzureisen.",
+         "Die Datei ist beim Hochladen bei 99 % hängen geblieben – ein Klassiker der modernen Technik.",
+         "Die Datei wurde zwar angehängt, aber das Mailprogramm hat sie beim Senden diskret wieder entfernt."],
+        ["Ich habe in der Mail „anbei“ geschrieben – und mich dann voll und ganz auf dieses Wort verlassen.",
+         "Der Anhang und ich hatten eine kurze Meinungsverschiedenheit. Jetzt ist er mit dabei.",
+         "Ich habe die Datei angehängt. Also gedanklich. Hier ist sie nun auch in echt."],
+      ],
+};
+
+// ---------- Einleitungen: OPENERS[tonlage][diplomatie] = Liste ----------
+const OPENERS = [
+  [ // hochprofessionell
+    ["", "Kurz zur Info:", "Zur Einordnung:", "Ein kurzer Hinweis:"],
+    ["Vielen Dank für Ihre Geduld.", "Danke für Ihre Nachricht – und für Ihr Verständnis.",
+     "Ich hoffe, Ihr Jahr hat gut begonnen.", "Gern gebe ich Ihnen eine kurze Rückmeldung."],
+    ["Zunächst möchte ich mich ausdrücklich für Ihr Verständnis und Ihre Geduld bedanken.",
+     "Ich schätze unsere Zusammenarbeit sehr und möchte Ihnen daher transparent erläutern, was geschehen ist.",
+     "Erlauben Sie mir, Ihnen zunächst meine herzlichsten Neujahrsgrüße und meinen Dank für Ihre Nachsicht auszusprechen.",
+     "Bevor ich zur Sache komme: Vielen Dank, dass Sie so geduldig mit mir sind."],
+  ],
+  [ // technisch
+    ["Statusmeldung:", "Fehlerbericht:", "Systemhinweis:", "Kurzdiagnose:"],
+    ["Kurzes technisches Update:", "Hier die Analyse aus dem Maschinenraum:",
+     "Nach eingehender Fehlersuche kann ich Folgendes berichten:", "Ein kurzer Blick ins Protokoll:"],
+    ["Herzlichen Dank für Ihre Nachsicht – hier eine kurze technische Einordnung:",
+     "Ich danke Ihnen für Ihre Geduld und möchte Ihnen die Ursache nachvollziehbar darlegen:",
+     "Mit Dank für Ihr Verständnis übermittle ich Ihnen den vollständigen Störungsbericht:",
+     "Vorab ein herzliches Dankeschön – die Technik hatte leider eigene Pläne:"],
+  ],
+  [ // brutal ehrlich mit Charme
+    ["Ich sag’s, wie es ist:", "Kurz und schmerzlos:", "Ohne Umschweife:", "Klartext:"],
+    ["Ich will ehrlich sein:", "Ganz unter uns:", "Ich könnte jetzt etwas erfinden – aber ehrlich gesagt:", "Hand aufs Herz:"],
+    ["Sie verdienen Ehrlichkeit, und die bekommen Sie – mit einer Prise Charme:",
+     "Ich habe kurz überlegt, Ihnen eine elegante Ausrede zu präsentieren. Dann habe ich mich für die Wahrheit entschieden:",
+     "Da ich Sie sehr schätze, verzichte ich auf Ausflüchte und sage es charmant, aber ehrlich:",
+     "Es gibt Momente, da hilft nur Ehrlichkeit. Das ist so einer:"],
+  ],
+];
+
+// ---------- Schlusssätze: CLOSERS[tonlage][diplomatie] = Liste ----------
+const CLOSERS = [
+  [ // hochprofessionell
+    ["Ich kümmere mich darum.", "Wird umgehend erledigt.", "Sie hören heute noch von mir.", "Ist bereits in Bearbeitung."],
+    ["Ich melde mich zeitnah mit allem Nötigen.", "Sie erhalten bis morgen eine vollständige Rückmeldung.",
+     "Die Sache steht jetzt ganz oben auf meiner Liste.", "Vielen Dank für Ihr Verständnis – ich bleibe dran."],
+    ["Für Rückfragen stehe ich Ihnen selbstverständlich jederzeit zur Verfügung und wünsche Ihnen einen erfolgreichen Start ins neue Jahr.",
+     "Ich danke Ihnen für Ihr Verständnis und versichere Ihnen, dass dies eine einmalige Ausnahme bleibt.",
+     "Seien Sie versichert, dass ich die Angelegenheit mit höchster Priorität behandle. Herzliche Grüße und ein erfolgreiches neues Jahr.",
+     "Ich freue mich auf unsere weitere Zusammenarbeit im neuen Jahr – künftig wieder in gewohnter Zuverlässigkeit."],
+  ],
+  [ // technisch
+    ["Problem behoben.", "Neustart erfolgreich.", "System wieder online.", "Fehler gefixt."],
+    ["Das System läuft wieder stabil – ich melde mich in Kürze.", "Ein Patch ist eingespielt, die Lieferung folgt.",
+     "Alle Kontrollleuchten stehen wieder auf Grün.", "Die Verbindung ist wiederhergestellt – Sie hören gleich von mir."],
+    ["Der Fehler ist analysiert, das System neu gestartet, und ich bin ab sofort wieder voll betriebsbereit. Danke für Ihre Geduld während des Neustarts.",
+     "Ich habe vorsorglich ein Update meiner internen Abläufe installiert, damit das im neuen Jahr nicht wieder vorkommt. Vielen Dank für Ihr Verständnis.",
+     "Sämtliche Systeme laufen wieder rund. Ich danke Ihnen für Ihre Nachsicht und wünsche Ihnen ein störungsfreies neues Jahr.",
+     "Das Wartungsfenster ist hiermit offiziell beendet – ab sofort wieder volle Leistung. Danke, dass Sie so verständnisvoll waren."],
+  ],
+  [ // brutal ehrlich mit Charme
+    ["Kommt sofort.", "Ich mach’s jetzt.", "Läuft.", "Bin dran."],
+    ["Ab jetzt bin ich wieder voll dabei – versprochen.", "Ich ziehe es jetzt durch. Wirklich.",
+     "Neues Jahr, neues Glück – diesmal klappt’s.", "Das bekommen Sie jetzt, und zwar zügig."],
+    ["Ich gelobe Besserung, mindestens bis Februar. Danke, dass Sie mich trotzdem mögen.",
+     "Mein Neujahrsvorsatz steht hiermit fest: weniger Ausreden, mehr Ergebnisse. Fangen wir gleich damit an.",
+     "Ich hoffe, Sie können darüber schmunzeln – ich arbeite jedenfalls schon mit Hochdruck daran.",
+     "Danke für Ihre Geduld. Sie haben bei mir ab sofort einen Gefallen gut."],
+  ],
+];
+
+// ---------- Gelegentliches PS (nicht bei „kurz & knapp“) ----------
+const PS = [
+  ["PS: Ich habe mir für das neue Jahr fest vorgenommen, solche Situationen zu vermeiden.",
+   "PS: Ihre Geduld weiß ich sehr zu schätzen.",
+   "PS: Ich wünsche Ihnen ein ruhiges und erfolgreiches neues Jahr."],
+  ["PS: Ich habe meinen Geräten ein ernstes Gespräch angekündigt.",
+   "PS: Die Technik und ich haben uns inzwischen wieder versöhnt.",
+   "PS: Für 2027 ist ein vollständiges Firmware-Update meiner Arbeitsweise geplant."],
+  ["PS: Den Kaffee beim nächsten Treffen übernehme ich.",
+   "PS: Diese Nachricht wurde in der Ausredenschmiede geschmiedet. Ehrlicher geht’s nicht.",
+   "PS: Ich gebe zu, ich habe beim Schreiben ein bisschen gegrinst."],
+];
+
+// ---------- Glaubwürdigkeit (nur zum Spaß) ----------
+const CREDIBILITY = [
+  { min: 85, max: 97, labels: ["Sehr hoch – klingt nach Geschäftsbericht", "Seriös wie ein Notartermin", "Kein Mensch fragt da nach"] },
+  { min: 45, max: 75, labels: ["Mittel – solange niemand nachfragt", "Technisch plausibel, menschlich fraglich", "Hält, wenn niemand den IT-Support kennt"] },
+  { min: 98, max: 100, labels: ["Unschlagbar – Ehrlichkeit ist nicht zu widerlegen", "Entwaffnend", "Mehr Wahrheit geht nicht"] },
 ];
 
 const TONES = ["Hochprofessionell", "Technisch", "Brutal ehrlich mit Charme"];
 const DIPLOMACY = ["Kurz & knapp", "Ausgewogen", "Maximal diplomatisch"];
 
-// ---------------------------------------------------------------
-// 2) Der Kern der Ausrede: je Situation und Tonlage zwei Varianten
-//    Reihenfolge: [hochprofessionell, technisch, ehrlich]
-// ---------------------------------------------------------------
-const CORE = {
-  akku: [
-    ["Aufgrund eines unerwarteten Energieengpasses meines Endgeräts war ich vorübergehend nicht erreichbar.",
-     "Mein Mobilgerät befand sich in einer ungeplanten Ruhephase, weshalb mich Ihre Nachricht erst jetzt erreicht."],
-    ["Mein Akku ist unter die kritische 1-%-Schwelle gefallen, woraufhin das Gerät einen Not-Shutdown eingeleitet hat.",
-     "Ein Update im Hintergrund hat den kompletten Akku verbraucht – und das Ladekabel war leider nicht im selben Raum."],
-    ["Ehrlich gesagt: Der Akku war nicht ganz so leer, wie ich es gern behaupten würde – aber mein Kopf schon.",
-     "Mein Akku war leer. Und falls das nicht ganz stimmt, dann zumindest meine Motivation."],
-  ],
-  mail: [
-    ["Ihre E-Mail ist in meinem Posteingang leider zwischen zahlreichen Jahresendnachrichten untergegangen.",
-     "Ihre Nachricht wurde von meinem Postfach fälschlicherweise als nicht dringend eingestuft."],
-    ["Mein Spamfilter hat Ihre Mail offenbar als zu wichtig für normale Menschen eingestuft und in einen Unterordner verschoben.",
-     "Durch eine Synchronisationsstörung zwischen Laptop und Handy wurde Ihre Mail als gelesen markiert, bevor ich sie gelesen hatte."],
-    ["Ich habe Ihre Mail gesehen, mir fest vorgenommen, sofort zu antworten – und dann hat das Leben stattgefunden.",
-     "Ihre Mail lag in meinem Postfach wie ein guter Vorsatz: gesehen, geschätzt, aber noch nicht umgesetzt."],
-  ],
-  aufgabe: [
-    ["Die Aufgabe befindet sich aktuell in einer finalen Qualitätsprüfung und wird in Kürze nachgereicht.",
-     "Um Ihnen ein Ergebnis in gewohnter Qualität zu liefern, benötige ich noch einen kurzen Moment."],
-    ["Die Datei hängt noch in der Synchronisierungsschleife meiner Cloud und wird gerade in Version 2.0 kompiliert.",
-     "Das Dokument existiert bereits – allerdings vorerst nur im Zwischenspeicher meines Gehirns."],
-    ["Die Aufgabe ist noch nicht erledigt. Aber ich habe sehr intensiv darüber nachgedacht, sie zu erledigen.",
-     "Kurz und ehrlich: Ich habe es noch nicht gemacht. Dafür wird es jetzt umso besser."],
-  ],
-  meeting: [
-    ["Aufgrund einer kurzfristigen Terminüberschneidung konnte ich leider nicht am Meeting teilnehmen.",
-     "Ein dringender Vorgang hat mich unerwartet vom Termin ferngehalten."],
-    ["Mein Kalender hat den Termin nach dem letzten Update freundlicherweise in eine andere Zeitzone verschoben.",
-     "Ich saß pünktlich im Meeting – leider im Warteraum, und der Link hat mich nie hereingelassen."],
-    ["Ich habe das Meeting verpasst. Nicht absichtlich – aber auch nicht mit allzu großem Widerstand.",
-     "Mein Kalender hat erinnert, ich habe „gleich“ gedacht, und „gleich“ hat dann 45 Minuten gedauert."],
-  ],
-  nachricht: [
-    ["Ich wollte Ihnen eine durchdachte Antwort geben und habe mir daher etwas mehr Zeit genommen.",
-     "Ihre Nachricht hat mich erreicht, und ich habe sie mit der gebotenen Sorgfalt geprüft."],
-    ["Die Nachricht wurde zwar zugestellt, aber meine Benachrichtigung hing offenbar in einem Funkloch fest.",
-     "Meine Benachrichtigungen waren nach dem letzten Update stummgeschaltet – Ihre Nachricht hat geduldig im Hintergrund gewartet."],
-    ["Ich habe Ihre Nachricht gelesen, im Kopf beantwortet und dann vergessen, die Antwort tatsächlich abzuschicken.",
-     "Ihre Nachricht war mir zu wichtig für eine schnelle Antwort – und dann war plötzlich nächste Woche."],
-  ],
-  anhang: [
-    ["Bedauerlicherweise ist der Anhang beim Versand nicht mitgekommen – anbei erhalten Sie ihn vollständig.",
-     "Bei der Zusammenstellung der Unterlagen ist mir ein Versehen unterlaufen; die Datei folgt hiermit."],
-    ["Der Anhang hat die Größenbeschränkung des Mailservers offenbar persönlich genommen und sich geweigert mitzureisen.",
-     "Die Datei ist beim Hochladen bei 99 % hängen geblieben – ein Klassiker der modernen Technik."],
-    ["Ich habe in der Mail „anbei“ geschrieben – und mich dann voll und ganz auf dieses Wort verlassen.",
-     "Der Anhang und ich hatten eine kurze Meinungsverschiedenheit. Jetzt ist er mit dabei."],
-  ],
-};
-
-// ---------------------------------------------------------------
-// 3) Einleitung und Schluss hängen vom Diplomatie-Regler ab
-//    OPENERS[tonlage][diplomatie]
-// ---------------------------------------------------------------
-const OPENERS = [
-  ["", "Vielen Dank für Ihre Geduld.", "Zunächst möchte ich mich ausdrücklich für Ihr Verständnis und Ihre Geduld bedanken."],
-  ["Statusmeldung:", "Kurzes technisches Update:", "Herzlichen Dank für Ihre Nachsicht – hier eine kurze technische Einordnung:"],
-  ["Ich sag’s, wie es ist:", "Ich will ehrlich sein:", "Sie verdienen Ehrlichkeit, und die bekommen Sie – mit einer Prise Charme:"],
-];
-
-const CLOSERS = [
-  ["Ich kümmere mich darum.",
-   "Ich melde mich zeitnah mit allem Nötigen.",
-   "Für Rückfragen stehe ich Ihnen selbstverständlich jederzeit zur Verfügung und wünsche Ihnen einen erfolgreichen Start ins neue Jahr."],
-  ["Problem behoben.",
-   "Das System läuft wieder stabil – ich melde mich in Kürze.",
-   "Der Fehler ist analysiert, das System neu gestartet und ich bin ab sofort wieder voll betriebsbereit. Danke für Ihre Geduld während des Neustarts."],
-  ["Kommt sofort.",
-   "Ab jetzt bin ich wieder voll dabei – versprochen.",
-   "Ich gelobe Besserung, mindestens bis Februar. Danke, dass Sie mich trotzdem mögen."],
-];
-
-// Wie glaubwürdig ist die Ausrede? (nur zum Spaß)
-const CREDIBILITY = [
-  { value: 92, label: "Sehr hoch – klingt nach Geschäftsbericht" },
-  { value: 61, label: "Mittel – solange niemand nachfragt" },
-  { value: 100, label: "Unschlagbar – Ehrlichkeit ist nicht zu widerlegen" },
-];
-
-// ---------------------------------------------------------------
-// 4) Bedienung der Seite
-// ---------------------------------------------------------------
+// =================================================================
+// TEIL 2: DIE LOGIK
+// =================================================================
 const $ = (id) => document.getElementById(id);
-let currentSituation = SITUATIONS[0].id;
-let lastIndex = -1;
+let currentSituation = Object.keys(SITUATIONS)[0];
+let lastText = "";
 
-// Situations-Knöpfe aufbauen
-SITUATIONS.forEach((s, i) => {
-  const b = document.createElement("button");
-  b.className = "chip";
-  b.textContent = s.label;
-  b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
-  b.addEventListener("click", () => {
-    currentSituation = s.id;
-    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false"));
-    b.setAttribute("aria-pressed", "true");
+// Merkt sich, was zuletzt aus jeder Liste gewählt wurde,
+// damit nicht zweimal hintereinander derselbe Satz kommt.
+const lastPick = {};
+function pick(list, key) {
+  if (list.length === 1) return list[0];
+  let i;
+  do { i = Math.floor(Math.random() * list.length); } while (i === lastPick[key]);
+  lastPick[key] = i;
+  return list[i];
+}
+
+// Knöpfe für eine Auswahl aufbauen
+function buildChips(container, items, isActive, onSelect) {
+  container.innerHTML = "";
+  items.forEach(({ value, label }) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", isActive(value) ? "true" : "false");
+    b.addEventListener("click", () => {
+      container.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      onSelect(value);
+    });
+    container.appendChild(b);
   });
-  $("situations").appendChild(b);
-});
+}
+
+buildChips($("situations"),
+  Object.keys(SITUATIONS).map(s => ({ value: s, label: s })),
+  v => v === currentSituation,
+  v => { currentSituation = v; });
 
 // Regler-Anzeige aktualisieren
 function updateLabels() {
@@ -323,25 +404,33 @@ updateLabels();
 function forgeExcuse() {
   const tone = Number($("tone").value);
   const dip = Number($("diplomacy").value);
-  const variants = CORE[currentSituation][tone];
+  const core = SITUATIONS[currentSituation][tone];
 
-  // Zufällige Variante – aber nicht zweimal hintereinander dieselbe
-  let idx = Math.floor(Math.random() * variants.length);
-  if (variants.length > 1 && idx === lastIndex) idx = (idx + 1) % variants.length;
-  lastIndex = idx;
-
-  const parts = [OPENERS[tone][dip], variants[idx], CLOSERS[tone][dip]].filter(Boolean);
-  const text = parts.join(" ");
+  let text;
+  let tries = 0;
+  do {
+    const parts = [
+      pick(OPENERS[tone][dip], `o${tone}${dip}`),
+      pick(core, `c${currentSituation}${tone}`),
+      pick(CLOSERS[tone][dip], `s${tone}${dip}`),
+    ].filter(Boolean);
+    text = parts.join(" ");
+    // Bei „ausgewogen“ und „diplomatisch“ kommt manchmal ein PS dazu
+    if (dip > 0 && Math.random() < 0.35) text += "\n\n" + pick(PS[tone], `p${tone}`);
+    tries++;
+  } while (text === lastText && tries < 10);
+  lastText = text;
 
   const result = $("result");
   result.textContent = text;
   result.classList.remove("placeholder");
 
   const cred = CREDIBILITY[tone];
+  const value = cred.min + Math.floor(Math.random() * (cred.max - cred.min + 1));
   $("meter").hidden = false;
-  $("meterLabel").textContent = cred.label;
+  $("meterLabel").textContent = `${value} % – ${pick(cred.labels, `m${tone}`)}`;
   $("meterFill").style.width = "0";
-  requestAnimationFrame(() => requestAnimationFrame(() => { $("meterFill").style.width = cred.value + "%"; }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { $("meterFill").style.width = value + "%"; }));
 
   $("copy").disabled = false;
   $("again").disabled = false;
