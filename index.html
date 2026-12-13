@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ausredenschmiede – Der Notfallgenerator fürs neue Jahr</title>
+<title>Ausredenschmiede – Der Notfallgenerator fürs Büro</title>
 <style>
   :root {
     --bg: #18130f;
@@ -161,9 +161,9 @@
 <body>
 <main>
   <header>
-    <span class="badge">Notfallgenerator 2027</span>
+    <span class="badge">Notfallgenerator fürs Büro</span>
     <h1>Ausredenschmiede</h1>
-    <p class="subtitle">Herrlich formulierte Antworten für unangenehme digitale Momente im Büro – frisch geschmiedet fürs neue Jahr.</p>
+    <p class="subtitle">Herrlich formulierte Antworten für unangenehme digitale Momente im Büro – frisch geschmiedet, das ganze Jahr über.</p>
   </header>
 
   <section class="card">
@@ -222,7 +222,7 @@
       <span>Dein Logo</span>
     </div>
     <div class="bc-text">
-      <p class="bc-kicker">Ein Neujahrsgruß von</p>
+      <p class="bc-kicker">Ein Gruß von</p>
       <p class="bc-name">[Dein Name]</p>
       <p class="bc-company">[Firmenname] · [Tätigkeit, z. B. KI-Beratung]</p>
       <p class="bc-links">
@@ -262,7 +262,7 @@ const SITUATIONS = {
          "Ich habe den ganzen Tag gesagt „ich lade es gleich“. Irgendwann hat das Handy aufgehört, an mich zu glauben."],
       ],
       "📧 Mail übersehen": [
-        ["Ihre E-Mail ist in meinem Posteingang leider zwischen zahlreichen Jahresendnachrichten untergegangen.",
+        ["Ihre E-Mail ist in meinem Posteingang leider zwischen zahlreichen anderen Nachrichten untergegangen.",
          "Ihre Nachricht wurde von meinem Postfach fälschlicherweise als nicht dringend eingestuft.",
          "Ihre Nachricht hat mich erreicht, wurde jedoch versehentlich in einen Projektordner einsortiert."],
         ["Mein Spamfilter hat Ihre Mail offenbar als zu wichtig für normale Menschen eingestuft und in einen Unterordner verschoben.",
@@ -275,13 +275,13 @@ const SITUATIONS = {
       "📝 Aufgabe nicht erledigt": [
         ["Die Aufgabe befindet sich aktuell in einer finalen Qualitätsprüfung und wird in Kürze nachgereicht.",
          "Um Ihnen ein Ergebnis in gewohnter Qualität zu liefern, benötige ich noch einen kurzen Moment.",
-         "Ich habe die Prioritäten zum Jahresbeginn neu geordnet – Ihre Aufgabe steht nun ganz oben."],
+         "Ich habe meine Prioritäten neu geordnet – Ihre Aufgabe steht nun ganz oben."],
         ["Die Datei hängt noch in der Synchronisierungsschleife meiner Cloud und wird gerade in Version 2.0 kompiliert.",
          "Das Dokument existiert bereits – allerdings vorerst nur im Zwischenspeicher meines Gehirns.",
-         "Die Datei wurde gespeichert – leider auf dem Desktop eines Rechners, der seit Weihnachten ausgeschaltet ist."],
+         "Die Datei wurde gespeichert – leider auf dem Desktop eines Rechners, der seit Wochen ausgeschaltet ist."],
         ["Die Aufgabe ist noch nicht erledigt. Aber ich habe sehr intensiv darüber nachgedacht, sie zu erledigen.",
          "Kurz und ehrlich: Ich habe es noch nicht gemacht. Dafür wird es jetzt umso besser.",
-         "Ich habe die Aufgabe so lange aufgeschoben, bis sie es auf meine Liste der Neujahrsvorsätze geschafft hat."],
+         "Ich habe die Aufgabe so lange aufgeschoben, bis sie es auf meine Liste der guten Vorsätze geschafft hat."],
       ],
       "📅 Meeting verpasst": [
         ["Aufgrund einer kurzfristigen Terminüberschneidung konnte ich leider nicht am Meeting teilnehmen.",
@@ -357,7 +357,7 @@ const SITUATIONS = {
          "Nach drei Fehlversuchen hat mich das System gesperrt. In meiner Verteidigung: Die Feststelltaste war an.",
          "Der Zwei-Faktor-Code kam per SMS – auf das Diensthandy, das sicher in der Schreibtischschublade lag."],
         ["Ich habe mein Passwort vergessen. Das, das ich extra so sicher gemacht habe, dass ich es selbst nicht knacke.",
-         "Mein Passwort war „Neujahr2026!“. Jetzt ist 2027, und mein Gehirn hat das nicht mitgemacht.",
+         "Ich musste mein Passwort ändern. Mein Gehirn hat das alte aber noch nicht losgelassen.",
          "Ich habe so oft „Passwort vergessen“ geklickt, dass die IT mich inzwischen beim Vornamen kennt."],
       ],
       "↩️ Versehentlich „Allen antworten“": [
@@ -389,10 +389,10 @@ const OPENERS = [
   [ // hochprofessionell
     ["", "Kurz zur Info:", "Zur Einordnung:", "Ein kurzer Hinweis:"],
     ["Vielen Dank für Ihre Geduld.", "Danke für Ihre Nachricht – und für Ihr Verständnis.",
-     "Ich hoffe, Ihr Jahr hat gut begonnen.", "Gern gebe ich Ihnen eine kurze Rückmeldung."],
+     "Ich hoffe, es geht Ihnen gut.", "Gern gebe ich Ihnen eine kurze Rückmeldung."],
     ["Zunächst möchte ich mich ausdrücklich für Ihr Verständnis und Ihre Geduld bedanken.",
      "Ich schätze unsere Zusammenarbeit sehr und möchte Ihnen daher transparent erläutern, was geschehen ist.",
-     "Erlauben Sie mir, Ihnen zunächst meine herzlichsten Neujahrsgrüße und meinen Dank für Ihre Nachsicht auszusprechen.",
+     "Erlauben Sie mir, Ihnen zunächst meinen herzlichen Dank für Ihre Nachsicht auszusprechen.",
      "Bevor ich zur Sache komme: Vielen Dank, dass Sie so geduldig mit mir sind."],
   ],
   [ // technisch
@@ -420,26 +420,26 @@ const CLOSERS = [
     ["Ich kümmere mich darum.", "Wird umgehend erledigt.", "Sie hören heute noch von mir.", "Ist bereits in Bearbeitung."],
     ["Ich melde mich zeitnah mit allem Nötigen.", "Sie erhalten bis morgen eine vollständige Rückmeldung.",
      "Die Sache steht jetzt ganz oben auf meiner Liste.", "Vielen Dank für Ihr Verständnis – ich bleibe dran."],
-    ["Für Rückfragen stehe ich Ihnen selbstverständlich jederzeit zur Verfügung und wünsche Ihnen einen erfolgreichen Start ins neue Jahr.",
+    ["Für Rückfragen stehe ich Ihnen selbstverständlich jederzeit zur Verfügung und wünsche Ihnen eine erfolgreiche Woche.",
      "Ich danke Ihnen für Ihr Verständnis und versichere Ihnen, dass dies eine einmalige Ausnahme bleibt.",
-     "Seien Sie versichert, dass ich die Angelegenheit mit höchster Priorität behandle. Herzliche Grüße und ein erfolgreiches neues Jahr.",
-     "Ich freue mich auf unsere weitere Zusammenarbeit im neuen Jahr – künftig wieder in gewohnter Zuverlässigkeit."],
+     "Seien Sie versichert, dass ich die Angelegenheit mit höchster Priorität behandle. Herzliche Grüße und einen erfolgreichen Tag.",
+     "Ich freue mich auf unsere weitere Zusammenarbeit – künftig wieder in gewohnter Zuverlässigkeit."],
   ],
   [ // technisch
     ["Problem behoben.", "Neustart erfolgreich.", "System wieder online.", "Fehler gefixt."],
     ["Das System läuft wieder stabil – ich melde mich in Kürze.", "Ein Patch ist eingespielt, die Lieferung folgt.",
      "Alle Kontrollleuchten stehen wieder auf Grün.", "Die Verbindung ist wiederhergestellt – Sie hören gleich von mir."],
     ["Der Fehler ist analysiert, das System neu gestartet, und ich bin ab sofort wieder voll betriebsbereit. Danke für Ihre Geduld während des Neustarts.",
-     "Ich habe vorsorglich ein Update meiner internen Abläufe installiert, damit das im neuen Jahr nicht wieder vorkommt. Vielen Dank für Ihr Verständnis.",
-     "Sämtliche Systeme laufen wieder rund. Ich danke Ihnen für Ihre Nachsicht und wünsche Ihnen ein störungsfreies neues Jahr.",
+     "Ich habe vorsorglich ein Update meiner internen Abläufe installiert, damit das nicht wieder vorkommt. Vielen Dank für Ihr Verständnis.",
+     "Sämtliche Systeme laufen wieder rund. Ich danke Ihnen für Ihre Nachsicht und wünsche Ihnen störungsfreie Tage.",
      "Das Wartungsfenster ist hiermit offiziell beendet – ab sofort wieder volle Leistung. Danke, dass Sie so verständnisvoll waren."],
   ],
   [ // brutal ehrlich mit Charme
     ["Kommt sofort.", "Ich mach’s jetzt.", "Läuft.", "Bin dran."],
     ["Ab jetzt bin ich wieder voll dabei – versprochen.", "Ich ziehe es jetzt durch. Wirklich.",
-     "Neues Jahr, neues Glück – diesmal klappt’s.", "Das bekommen Sie jetzt, und zwar zügig."],
-    ["Ich gelobe Besserung, mindestens bis Februar. Danke, dass Sie mich trotzdem mögen.",
-     "Mein Neujahrsvorsatz steht hiermit fest: weniger Ausreden, mehr Ergebnisse. Fangen wir gleich damit an.",
+     "Neuer Tag, neues Glück – diesmal klappt’s.", "Das bekommen Sie jetzt, und zwar zügig."],
+    ["Ich gelobe Besserung, mindestens bis nächsten Monat. Danke, dass Sie mich trotzdem mögen.",
+     "Mein guter Vorsatz steht hiermit fest: weniger Ausreden, mehr Ergebnisse. Fangen wir gleich damit an.",
      "Ich hoffe, Sie können darüber schmunzeln – ich arbeite jedenfalls schon mit Hochdruck daran.",
      "Danke für Ihre Geduld. Sie haben bei mir ab sofort einen Gefallen gut."],
   ],
@@ -447,12 +447,12 @@ const CLOSERS = [
 
 // ---------- Gelegentliches PS (nicht bei „kurz & knapp“) ----------
 const PS = [
-  ["PS: Ich habe mir für das neue Jahr fest vorgenommen, solche Situationen zu vermeiden.",
+  ["PS: Ich habe mir fest vorgenommen, solche Situationen künftig zu vermeiden.",
    "PS: Ihre Geduld weiß ich sehr zu schätzen.",
-   "PS: Ich wünsche Ihnen ein ruhiges und erfolgreiches neues Jahr."],
+   "PS: Ich wünsche Ihnen einen ruhigen und erfolgreichen Tag."],
   ["PS: Ich habe meinen Geräten ein ernstes Gespräch angekündigt.",
    "PS: Die Technik und ich haben uns inzwischen wieder versöhnt.",
-   "PS: Für 2027 ist ein vollständiges Firmware-Update meiner Arbeitsweise geplant."],
+   "PS: Ein vollständiges Firmware-Update meiner Arbeitsweise ist bereits geplant."],
   ["PS: Den Kaffee beim nächsten Treffen übernehme ich.",
    "PS: Diese Nachricht wurde in der Ausredenschmiede geschmiedet. Ehrlicher geht’s nicht.",
    "PS: Ich gebe zu, ich habe beim Schreiben ein bisschen gegrinst."],
