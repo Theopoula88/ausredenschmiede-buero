@@ -1,0 +1,3 @@
+﻿# Ausredenschmiede
+
+Neues Projekt.
