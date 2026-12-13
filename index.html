@@ -147,6 +147,10 @@
     border-radius: 10px; padding: 10px 12px;
   }
   #bcForm input:focus { outline: 2px solid var(--ember); border-color: var(--ember); }
+  .logo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .logo-row-label { font-weight: 600; font-size: .9rem; width: 100%; }
+  .logo-slot.clickable { cursor: pointer; }
+  .logo-slot.clickable:hover, .logo-slot.clickable:focus-visible { border-color: var(--ember); color: var(--text); outline: none; }
   .btn-primary { background: var(--ember); border-color: var(--ember); color: #1b120a; font-weight: 700; }
   @media (max-width: 520px) {
     .business-card { flex-direction: column; text-align: center; }
@@ -249,6 +253,12 @@
     <p class="bc-hint">Nur für dich sichtbar – deine Kunden sehen diesen Knopf nicht.</p>
 
     <form id="bcForm" hidden>
+      <div class="logo-row">
+        <span class="logo-row-label">Logo</span>
+        <button class="btn" type="button" id="bcLogoPick">🖼️ Logo auswählen</button>
+        <button class="btn" type="button" id="bcLogoRemove">Logo entfernen</button>
+        <input type="file" id="bcLogoInput" accept="image/*" hidden>
+      </div>
       <label>Dein Name <input name="name" placeholder="z. B. Maria Muster"></label>
       <label>Firmenname <input name="firma" placeholder="z. B. Muster Consulting"></label>
       <label>Tätigkeit <input name="taetigkeit" placeholder="z. B. KI-Beratung"></label>
@@ -365,6 +375,60 @@ fillBusinessCard();
     openBtn.hidden = false;
   });
 
+  // ---------- Logo auswählen ----------
+  const logoSlot = document.getElementById("bcLogo");
+  const logoInput = document.getElementById("bcLogoInput");
+
+  // Das Logo-Feld der Karte wird (nur bei dir) anklickbar
+  logoSlot.classList.add("clickable");
+  logoSlot.tabIndex = 0;
+  logoSlot.title = "Klicken, um dein Logo auszuwählen";
+  logoSlot.querySelector("span").textContent = "Dein Logo – hier klicken";
+  function pickLogo() {
+    if (form.hidden) openBtn.click();   // Formular öffnen, damit man danach speichern kann
+    logoInput.click();
+  }
+  logoSlot.addEventListener("click", pickLogo);
+  logoSlot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickLogo(); } });
+  document.getElementById("bcLogoPick").addEventListener("click", () => logoInput.click());
+
+  document.getElementById("bcLogoRemove").addEventListener("click", () => {
+    CARD.logo = "";
+    fillBusinessCard();
+    status.textContent = "Logo entfernt. Zum dauerhaften Übernehmen auf „Speichern“ klicken.";
+  });
+
+  // Bild einlesen, auf handliche Größe verkleinern und direkt in die Karte setzen.
+  // Das Bild wird als Text (sog. Data-URL) mit in meine-daten.js gespeichert –
+  // so ist alles in einer Datei, und es muss nichts extra kopiert werden.
+  logoInput.addEventListener("change", () => {
+    const file = logoInput.files[0];
+    logoInput.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      status.textContent = "Das ist leider kein Bild. Bitte eine PNG-, JPG- oder SVG-Datei wählen.";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 400;   // maximale Kantenlänge in Pixeln – reicht für die Karte locker
+        const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale) || MAX;
+        canvas.height = Math.round(img.height * scale) || MAX;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        CARD.logo = canvas.toDataURL("image/png");   // PNG behält durchsichtige Hintergründe
+        fillBusinessCard();
+        status.textContent = "🖼️ Logo übernommen! Zum dauerhaften Speichern unten auf „Speichern“ klicken.";
+      };
+      img.onerror = () => { status.textContent = "Das Bild konnte nicht gelesen werden. Bitte ein anderes versuchen."; };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
   // Erzeugt den Inhalt der Datei meine-daten.js mit den neuen Angaben
   function buildFile() {
     const q = (v) => JSON.stringify((v || "").trim());
@@ -372,7 +436,7 @@ fillBusinessCard();
 //   DEINE ANGABEN FÜR DIE VISITENKARTE
 //
 //   Am einfachsten: Seite öffnen, unten auf „Visitenkarte bearbeiten“
-//   klicken, Angaben eintippen und speichern.
+//   klicken, Angaben eintippen, Logo auswählen und speichern.
 //
 //   Oder direkt hier: Text zwischen die Anführungszeichen "" schreiben.
 //   Leer lassen ("")  =  auf der Seite steht weiter der Platzhalter.
@@ -386,7 +450,9 @@ const MEINE_DATEN = {
   webseite:   ${q(CARD.webseite)},
   email:      ${q(CARD.email)},
 
-  logo:       ${q(CARD.logo || "logo.png")},   // Name deiner Logo-Datei im Ordner Ausredenschmiede
+  // Logo: entweder ein Dateiname im Ordner (z. B. "logo.png")
+  // oder ein über „Logo auswählen“ eingebettetes Bild (langer Text).
+  logo:       ${q(CARD.logo)},
 
 };
 `;
