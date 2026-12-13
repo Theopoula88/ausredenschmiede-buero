@@ -134,6 +134,20 @@
   .bc-links a:hover { text-decoration: underline; }
   .bc-links > span[aria-hidden] { color: var(--muted); margin: 0 6px; }
   .bc-ph { opacity: .45; font-style: italic; }   /* Platzhalter, solange nichts eingetragen ist */
+
+  /* Bearbeiten-Bereich (nur lokal sichtbar) */
+  .bc-editor { border-style: dashed; }
+  .bc-hint { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+  #bcForm { display: grid; gap: 12px; margin-top: 16px; }
+  #bcForm[hidden] { display: none; }
+  #bcForm label { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
+  #bcForm input {
+    font: inherit; font-weight: 400; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  #bcForm input:focus { outline: 2px solid var(--ember); border-color: var(--ember); }
+  .btn-primary { background: var(--ember); border-color: var(--ember); color: #1b120a; font-weight: 700; }
   @media (max-width: 520px) {
     .business-card { flex-direction: column; text-align: center; }
   }
@@ -228,6 +242,26 @@
     </div>
   </section>
 
+  <!-- Bearbeiten-Bereich: erscheint NUR auf deinem eigenen Rechner,
+       nicht bei deinen Kunden, wenn die Seite online ist. -->
+  <section class="card bc-editor" id="bcEditor" hidden>
+    <button class="btn" id="bcEditOpen">✏️ Visitenkarte bearbeiten</button>
+    <p class="bc-hint">Nur für dich sichtbar – deine Kunden sehen diesen Knopf nicht.</p>
+
+    <form id="bcForm" hidden>
+      <label>Dein Name <input name="name" placeholder="z. B. Maria Muster"></label>
+      <label>Firmenname <input name="firma" placeholder="z. B. Muster Consulting"></label>
+      <label>Tätigkeit <input name="taetigkeit" placeholder="z. B. KI-Beratung"></label>
+      <label>Webseite <input name="webseite" placeholder="z. B. www.muster-consulting.de"></label>
+      <label>E-Mail <input name="email" type="email" placeholder="z. B. kontakt@muster-consulting.de"></label>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">💾 Speichern</button>
+        <button class="btn" type="button" id="bcCancel">Abbrechen</button>
+      </div>
+      <p class="bc-hint" id="bcStatus"></p>
+    </form>
+  </section>
+
   <footer>
     Alle Ausreden sind frei erfunden. Nutzung auf eigene Gefahr – die Schmiede übernimmt keine Haftung für hochgezogene Augenbrauen.
     <br><a href="impressum.html">Impressum</a>
@@ -242,9 +276,13 @@
 // VISITENKARTE: liest die Angaben aus meine-daten.js.
 // Leere Angaben zeigen einen blassen Platzhalter.
 // =================================================================
-(function fillBusinessCard() {
-  const d = (typeof MEINE_DATEN !== "undefined") ? MEINE_DATEN : {};
+const CARD = (typeof MEINE_DATEN !== "undefined") ? MEINE_DATEN : { logo: "logo.png" };
+
+function fillBusinessCard() {
+  const d = CARD;
   const val = (k) => (d[k] || "").trim();
+  ["bcName", "bcCompany", "bcLinks"].forEach(id => { document.getElementById(id).innerHTML = ""; });
+  document.querySelectorAll("#bcLogo img").forEach(i => i.remove());
 
   // Hilfsfunktion: Text oder Platzhalter einsetzen
   function textOrPlaceholder(text, placeholder) {
@@ -296,6 +334,100 @@
     img.onload = () => document.getElementById("bcLogo").prepend(img);
     img.src = logoFile;
   }
+}
+fillBusinessCard();
+
+// =================================================================
+// BEARBEITEN-MODUS: nur auf dem eigenen Rechner (nicht online)
+// =================================================================
+(function setupEditor() {
+  const isLocal = ["file:", "data:"].includes(location.protocol) ||
+                  ["localhost", "127.0.0.1"].includes(location.hostname);
+  if (!isLocal) return;
+
+  const editor = document.getElementById("bcEditor");
+  const form = document.getElementById("bcForm");
+  const openBtn = document.getElementById("bcEditOpen");
+  const status = document.getElementById("bcStatus");
+  const FIELDS = ["name", "firma", "taetigkeit", "webseite", "email"];
+  editor.hidden = false;
+
+  openBtn.addEventListener("click", () => {
+    FIELDS.forEach(f => { form.elements[f].value = CARD[f] || ""; });
+    status.textContent = "";
+    form.hidden = false;
+    openBtn.hidden = true;
+    form.elements.name.focus();
+  });
+
+  document.getElementById("bcCancel").addEventListener("click", () => {
+    form.hidden = true;
+    openBtn.hidden = false;
+  });
+
+  // Erzeugt den Inhalt der Datei meine-daten.js mit den neuen Angaben
+  function buildFile() {
+    const q = (v) => JSON.stringify((v || "").trim());
+    return `// =====================================================================
+//   DEINE ANGABEN FÜR DIE VISITENKARTE
+//
+//   Am einfachsten: Seite öffnen, unten auf „Visitenkarte bearbeiten“
+//   klicken, Angaben eintippen und speichern.
+//
+//   Oder direkt hier: Text zwischen die Anführungszeichen "" schreiben.
+//   Leer lassen ("")  =  auf der Seite steht weiter der Platzhalter.
+// =====================================================================
+
+const MEINE_DATEN = {
+
+  name:       ${q(CARD.name)},
+  firma:      ${q(CARD.firma)},
+  taetigkeit: ${q(CARD.taetigkeit)},
+  webseite:   ${q(CARD.webseite)},
+  email:      ${q(CARD.email)},
+
+  logo:       ${q(CARD.logo || "logo.png")},   // Name deiner Logo-Datei im Ordner Ausredenschmiede
+
+};
+`;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    FIELDS.forEach(f => { CARD[f] = form.elements[f].value.trim(); });
+    fillBusinessCard();                       // Karte sofort aktualisieren
+    const content = buildFile();
+
+    try {
+      if ("showSaveFilePicker" in window) {
+        // Moderne Browser (Edge, Chrome): Datei direkt im Ordner überschreiben
+        const handle = await window.showSaveFilePicker({
+          suggestedName: "meine-daten.js",
+          types: [{ description: "Visitenkarten-Daten", accept: { "text/javascript": [".js"] } }],
+        });
+        const w = await handle.createWritable();
+        await w.write(content);
+        await w.close();
+        status.textContent = "✅ Gespeichert! Deine Angaben stehen jetzt dauerhaft in meine-daten.js.";
+      } else {
+        // Andere Browser: Datei herunterladen
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([content], { type: "text/javascript" }));
+        a.download = "meine-daten.js";
+        a.click();
+        status.textContent = "⬇️ Die Datei meine-daten.js wurde heruntergeladen. Verschiebe sie in den Ordner Ausredenschmiede und ersetze die alte Datei.";
+      }
+      form.hidden = true;
+      openBtn.hidden = false;
+      status.parentElement === form && editor.appendChild(status);
+    } catch (err) {
+      if (err.name === "AbortError") {
+        status.textContent = "Speichern abgebrochen. Die Karte zeigt deine Angaben, sie sind aber noch nicht dauerhaft gespeichert.";
+      } else {
+        status.textContent = "Speichern hat nicht geklappt: " + err.message;
+      }
+    }
+  });
 })();
 
 // =================================================================

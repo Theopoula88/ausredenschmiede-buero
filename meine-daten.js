@@ -1,12 +1,11 @@
 // =====================================================================
 //   DEINE ANGABEN FÜR DIE VISITENKARTE
 //
-//   So geht's:
-//   Schreib deine Angaben einfach zwischen die Anführungszeichen "".
-//   Speichern – fertig. Die Visitenkarte zeigt sie automatisch an.
+//   Am einfachsten: Seite öffnen, unten auf „Visitenkarte bearbeiten“
+//   klicken, Angaben eintippen und speichern.
 //
+//   Oder direkt hier: Text zwischen die Anführungszeichen "" schreiben.
 //   Leer lassen ("")  =  auf der Seite steht weiter der Platzhalter.
-//   Die Anführungszeichen und das Komma am Ende bitte stehen lassen.
 // =====================================================================
 
 const MEINE_DATEN = {
